@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMM Panel</title>
+<style>
+body{margin:0;font-family:Arial;background:#0f172a;color:white;text-align:center}
+.page{display:none;padding:20px}
+.active{display:block}
+.box{background:#1e293b;padding:20px;border-radius:14px;max-width:340px;margin:40px auto}
+input,select,button{width:100%;padding:12px;margin-top:10px;border:none;border-radius:8px}
+input,select{background:#020617;color:white}
+button{background:#22c55e;color:white;font-weight:bold}
+.menu button{display:block;margin:12px auto;width:240px}
+img{width:200px;margin-top:10px;border-radius:10px}
+</style>
+</head>
+<body>
+
+<div id="login" class="page active">
+<div class="box">
+<h2>Login</h2>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button onclick="register()">Register</button>
+</div>
+</div>
+
+<div id="home" class="page">
+<div class="box menu">
+<h2>Dashboard</h2>
+<button onclick="openPage('services')">Services</button>
+<button onclick="openPage('order')">Place Order</button>
+<button onclick="openPage('deposit')">Deposit</button>
+<button onclick="openPage('history')">History</button>
+<button onclick="logout()">Logout</button>
+</div>
+</div>
+
+<div id="services" class="page">
+<div class="box">
+<h3>Price List (INR ₹)</h3>
+<select onchange="changeCurrency(this.value)">
+<option value="INR">INR ₹</option>
+<option value="USD">USD $</option>
+<option value="EUR">EUR €</option>
+</select>
+<p>Followers — <span class="price" data-price="1">₹1</span></p>
+<p>Likes — <span class="price" data-price="1">₹1</span></p>
+<p>Views — <span class="price" data-price="1">₹1</span></p>
+<button onclick="openPage('home')">Back</button>
+</div>
+</div>
+
+<div id="order" class="page">
+<div class="box">
+<h3>Place Order</h3>
+<select id="service">
+<option>Followers — ₹1</option>
+<option>Likes — ₹1</option>
+<option>Views — ₹1</option>
+</select>
+<input id="link" placeholder="Enter Link">
+<input id="qty" type="number" placeholder="Minimum ₹100">
+<button onclick="placeOrder()">Submit</button>
+<button onclick="openPage('home')">Back</button>
+</div>
+</div>
+
+<div id="deposit" class="page">
+<div class="box">
+<h3>Deposit (Minimum ₹100)</h3>
+<input id="amt" type="number" placeholder="Enter Amount ₹">
+<button onclick="pay()">Pay via UPI</button>
+<img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=7065207222@fam&pn=Payment">
+<p>UPI ID: 7065207222@fam</p>
+<button onclick="openPage('home')">Back</button>
+</div>
+</div>
+
+<div id="history" class="page">
+<div class="box">
+<h3>Order History</h3>
+<ul id="list"></ul>
+<button onclick="openPage('home')">Back</button>
+</div>
+</div>
+
+<script>
+
+let currency = "INR";
+let rates = { INR:1, USD:0.012, EUR:0.011 };
+let symbols = { INR:"₹", USD:"$", EUR:"€" };
+
+function changeCurrency(val){
+currency = val;
+updatePrices();
+}
+
+function updatePrices(){
+document.querySelectorAll(".price").forEach(p=>{
+let base = parseFloat(p.getAttribute("data-price"));
+let converted = (base * rates[currency]).toFixed(2);
+p.innerText = symbols[currency] + converted;
+});
+}
+
+function openPage(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+if(id=="history") loadHistory();
+}
+
+function login(){
+if(!user.value||!pass.value)return alert("Enter details");
+localStorage.setItem("user",user.value);
+openPage("home");
+}
+
+function register(){
+if(!user.value||!pass.value)return alert("Enter details");
+localStorage.setItem("user",user.value);
+alert("Registered Successfully");
+}
+
+function logout(){
+localStorage.clear();
+openPage("login");
+}
+
+function placeOrder(){
+let q=qty.value,l=link.value;
+if(q<100)return alert("Minimum order ₹100");
+if(!l)return alert("Enter link");
+let arr=JSON.parse(localStorage.getItem("orders")||"[]");
+arr.push(l+" | ₹"+q);
+localStorage.setItem("orders",JSON.stringify(arr));
+alert("Order Placed Successfully");
+}
+
+function loadHistory(){
+let data=JSON.parse(localStorage.getItem("orders")||"[]");
+list.innerHTML="";
+data.forEach(x=>{
+let li=document.createElement("li");
+li.innerText=x;
+list.appendChild(li);
+});
+}
+
+function pay(){
+let a=amt.value;
+if(a<100)return alert("Minimum deposit ₹100");
+location.href="upi://pay?pa=7065207222@fam&pn=Payment&am="+a+"&cu=INR";
+}
+</script>
+
+</body>
+</html>
